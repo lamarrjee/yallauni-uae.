@@ -1,0 +1,138 @@
+
+import streamlit as st
+
+st.set_page_config(
+    page_title="UniMatch UAE",
+    page_icon="🎓"
+)
+
+# Each major has different characteristics.
+# The numbers represent how important each subject
+# is in that particular field.
+
+majors = {
+    "Artificial Intelligence": {
+        "Mathematics": 5,
+        "Science": 4,
+        "Technology": 5,
+        "Creativity": 4,
+        "Programming": 5
+    },
+
+    "Computer Science": {
+        "Mathematics": 5,
+        "Science": 3,
+        "Technology": 5,
+        "Creativity": 4,
+        "Programming": 5
+    },
+
+    "Mechanical Engineering": {
+        "Mathematics": 5,
+        "Science": 5,
+        "Technology": 4,
+        "Creativity": 3,
+        "Programming": 2
+    },
+
+    "Data Science": {
+        "Mathematics": 5,
+        "Science": 3,
+        "Technology": 5,
+        "Creativity": 3,
+        "Programming": 4
+    },
+
+    "Business Administration": {
+        "Mathematics": 3,
+        "Science": 1,
+        "Technology": 2,
+        "Creativity": 5,
+        "Programming": 1
+    }
+}
+
+
+def calculate_score(student_answers, major):
+    difference = 0
+
+    for subject in student_answers:
+        difference += abs(
+            student_answers[subject] - major[subject]
+        )
+
+    maximum_difference = len(student_answers) * 4
+
+    score = 100 * (
+        1 - difference / maximum_difference
+    )
+
+    return round(score, 1)
+
+
+def find_recommendations(student_answers):
+    results = []
+
+    for major_name, major_profile in majors.items():
+
+        score = calculate_score(
+            student_answers,
+            major_profile
+        )
+
+        results.append((major_name, score))
+
+    results.sort(key=lambda item: item[1], reverse=True)
+
+    return results
+
+
+# The website starts here.
+
+st.title("🎓 UniMatch UAE")
+
+st.write(
+    "Choosing a university major can be difficult. "
+    "Answer a few questions to explore fields "
+    "that match your interests."
+)
+
+st.subheader("Tell us what you enjoy")
+
+math = st.slider("Mathematics", 1, 5, 3)
+science = st.slider("Science", 1, 5, 3)
+technology = st.slider("Technology", 1, 5, 3)
+creativity = st.slider("Creative activities", 1, 5, 3)
+programming = st.slider("Programming", 1, 5, 3)
+
+student_answers = {
+    "Mathematics": math,
+    "Science": science,
+    "Technology": technology,
+    "Creativity": creativity,
+    "Programming": programming
+}
+
+if st.button("Find my recommended majors"):
+
+    recommendations = find_recommendations(student_answers)
+
+    st.subheader("Your results")
+
+    for major_name, score in recommendations[:3]:
+
+        st.write(f"### {major_name}")
+        st.write(f"Compatibility score: {score}%")
+        st.progress(int(score))
+
+        st.write(
+            f"This major received a score of {score}% "
+            "based on your answers and its sample profile."
+        )
+
+st.divider()
+
+st.caption(
+    "UniMatch UAE is an educational project designed "
+    "to help students explore possible academic paths."
+)
